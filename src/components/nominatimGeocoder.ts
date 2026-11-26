@@ -11,7 +11,7 @@ const nominatimGeocoder: MaplibreGeocoderApi = {
 	): Promise<MaplibreGeocoderFeatureResults> => {
 		const features: CarmenGeojsonFeature[] = [];
 		try {
-			const request = `https://nominatim.openstreetmap.org/search?q=${config.query}&format=geojson&polygon_geojson=1&addressdetails=1`;
+			const request = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(String(config.query))}&format=geojson`;
 			const response = await fetch(request);
 			const geojson = await response.json();
 			for (let i = 0; i < geojson.features.length; i += 1) {

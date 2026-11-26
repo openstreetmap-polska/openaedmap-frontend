@@ -1,12 +1,15 @@
 import type { Marker } from "maplibre-gl";
-import type { FC } from "react";
+import React, { type FC, Suspense } from "react";
 import type { DefibrillatorData } from "~/model/defibrillatorData";
 import SidebarAction from "~/model/sidebarAction";
 import "./sidebar.css";
 import DefibrillatorDetails from "./sidebar/defibrillatorDetails";
-import DefibrillatorEditor from "./sidebar/defibrillatorEditor";
-import PhotoReport from "./sidebar/photoReporter";
-import PhotoUpload from "./sidebar/photoUploader";
+
+const DefibrillatorEditor = React.lazy(
+	() => import("./sidebar/defibrillatorEditor"),
+);
+const PhotoReport = React.lazy(() => import("./sidebar/photoReporter"));
+const PhotoUpload = React.lazy(() => import("./sidebar/photoUploader"));
 
 const SidebarLeft: FC<SidebarLeftProps> = (props) => {
 	const {
@@ -34,28 +37,40 @@ const SidebarLeft: FC<SidebarLeftProps> = (props) => {
 				return null;
 			}
 			return (
-				<DefibrillatorEditor
-					closeSidebar={closeSidebar}
-					marker={marker}
-					openChangesetId={openChangesetId}
-					setOpenChangesetId={setOpenChangesetId}
-					data={data}
-				/>
+				<Suspense fallback={null}>
+					<DefibrillatorEditor
+						closeSidebar={closeSidebar}
+						marker={marker}
+						openChangesetId={openChangesetId}
+						setOpenChangesetId={setOpenChangesetId}
+						data={data}
+					/>
+				</Suspense>
 			);
 		case SidebarAction.editNode:
 			return (
-				<DefibrillatorEditor
-					closeSidebar={closeSidebar}
-					marker={marker}
-					openChangesetId={openChangesetId}
-					setOpenChangesetId={setOpenChangesetId}
-					data={data}
-				/>
+				<Suspense fallback={null}>
+					<DefibrillatorEditor
+						closeSidebar={closeSidebar}
+						marker={marker}
+						openChangesetId={openChangesetId}
+						setOpenChangesetId={setOpenChangesetId}
+						data={data}
+					/>
+				</Suspense>
 			);
 		case SidebarAction.reportPhoto:
-			return <PhotoReport data={data} closeSidebar={closeSidebar} />;
+			return (
+				<Suspense fallback={null}>
+					<PhotoReport data={data} closeSidebar={closeSidebar} />
+				</Suspense>
+			);
 		case SidebarAction.uploadPhoto:
-			return <PhotoUpload data={data} closeSidebar={closeSidebar} />;
+			return (
+				<Suspense fallback={null}>
+					<PhotoUpload data={data} closeSidebar={closeSidebar} />
+				</Suspense>
+			);
 		default:
 			return null;
 	}

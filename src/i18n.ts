@@ -1,6 +1,5 @@
-import i18n from "i18next";
+import i18n, { type BackendModule, type Resource } from "i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
-import Backend from "i18next-http-backend";
 import { initReactI18next, useTranslation } from "react-i18next";
 import languages from "~/languages";
 
@@ -11,11 +10,69 @@ if (!isProduction) {
 }
 const languagesIsoCodes = Object.keys(languages);
 
+type TranslationMap = Record<string, unknown>;
+
+const localeLoaders = import.meta.glob<{ default: TranslationMap }>(
+	"../public/locales/*/translation.json",
+);
+
+function readEmbeddedTranslations(): {
+	lang: string | null;
+	resources: Resource;
+} {
+	if (typeof document === "undefined") {
+		return { lang: null, resources: {} };
+	}
+	const script = document.getElementById("i18n-initial");
+	const lang =
+		script?.dataset.lang ?? document.documentElement.getAttribute("lang");
+	if (!script?.textContent || !lang) {
+		return { lang: null, resources: {} };
+	}
+	try {
+		const parsed = JSON.parse(script.textContent) as TranslationMap;
+		return {
+			lang,
+			resources: {
+				[lang]: { translation: parsed },
+			},
+		};
+	} catch (error) {
+		console.error("Failed to parse embedded translations:", error);
+		return { lang: null, resources: {} };
+	}
+}
+
+const { lang: embeddedLang, resources: initialResources } =
+	readEmbeddedTranslations();
+
+const viteLocaleBackend: BackendModule = {
+	type: "backend",
+	init() {},
+	read(language, _namespace, callback) {
+		const loader =
+			localeLoaders[`../public/locales/${language}/translation.json`];
+		if (!loader) {
+			callback(
+				new Error(`No translation bundle for language: ${language}`),
+				null,
+			);
+			return;
+		}
+		loader()
+			.then((mod) => {
+				callback(null, mod.default);
+			})
+			.catch((error) => {
+				callback(error, null);
+			});
+	},
+};
+
+const defaultFallback = isProduction ? ["en"] : ["debug"];
+
 i18n
-	// i18next-http-backend
-	// loads translations from your server
-	// https://github.com/i18next/i18next-http-backend
-	.use(Backend)
+	.use(viteLocaleBackend)
 	// detect user language
 	// learn more: https://github.com/i18next/i18next-browser-languageDetector
 	.use(LanguageDetector)
@@ -27,12 +84,24 @@ i18n
 		{
 			debug: !isProduction,
 			supportedLngs: languagesIsoCodes,
-			fallbackLng: isProduction ? "en" : "debug",
+			resources:
+				Object.keys(initialResources).length > 0 ? initialResources : undefined,
+			partialBundledLanguages: true,
+			fallbackLng: (code: string) => {
+				// Embedded production locales are already deep-merged with `en` at build
+				// time, so avoid fetching `en` during initial startup.
+				if (
+					isProduction &&
+					embeddedLang !== null &&
+					code === embeddedLang &&
+					initialResources[embeddedLang] !== undefined
+				) {
+					return [];
+				}
+				return defaultFallback;
+			},
 			interpolation: {
 				escapeValue: false, // not needed for react as it escapes by default
-			},
-			backend: {
-				loadPath: "/locales/{{lng}}/{{ns}}.json",
 			},
 			detection: {
 				order: ["localStorage", "path", "navigator", "htmlTag"],

@@ -1,12 +1,13 @@
 import { mdiBookEdit, mdiGithub, mdiInformationOutline } from "@mdi/js";
 import { Icon } from "@mdi/react";
-import type { FC } from "react";
+import React, { type FC, Suspense } from "react";
 import { Button, Modal } from "react-bulma-components";
 import { useTranslation } from "react-i18next";
 import { useAppContext } from "~/appContext";
 import { ModalType } from "~/model/modal";
 import LogInButton from "./logInButton";
-import PartnersModal from "./partnersModal";
+
+const PartnersModal = React.lazy(() => import("./partnersModal"));
 
 const ModalContent: FC = () => {
 	const { t } = useTranslation();
@@ -111,7 +112,11 @@ const ModalContent: FC = () => {
 			return <p className="pb-2">{errorText}</p>;
 		}
 		case ModalType.Partners:
-			return <PartnersModal />;
+			return (
+				<Suspense fallback={null}>
+					<PartnersModal />
+				</Suspense>
+			);
 		case ModalType.ThanksForPhoto:
 			return (
 				<div>

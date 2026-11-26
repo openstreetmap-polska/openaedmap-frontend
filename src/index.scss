@@ -5,14 +5,42 @@
 // https://bulma.io/documentation/customize/with-sass/
 
 @charset "utf-8";
-@use "bulma/sass" with (
-    // below this window.innerWidth navbar menu will be rolled into burger
-    $navbar-breakpoint: 1344px,
+@use "bulma/sass/utilities" with (
     $info: #3e8ed0,
     $success: #028955,
-    $danger: #ff3333,
+    $danger: #ff3333
+);
+@use "bulma/sass/themes";
+@use "bulma/sass/base";
+@use "bulma/sass/elements/block";
+@use "bulma/sass/elements/box";
+@use "bulma/sass/elements/button";
+@use "bulma/sass/elements/content";
+@use "bulma/sass/elements/delete";
+@use "bulma/sass/elements/icon";
+@use "bulma/sass/elements/image";
+@use "bulma/sass/elements/notification";
+@use "bulma/sass/form/shared";
+@use "bulma/sass/form/input-textarea";
+@use "bulma/sass/form/select";
+@use "bulma/sass/form/tools";
+@use "bulma/sass/components/card";
+@use "bulma/sass/components/modal";
+@use "bulma/sass/components/navbar" with (
+    // below this window.innerWidth navbar menu will be rolled into burger
+    $navbar-breakpoint: 1344px,
     $navbar-burger-color: white
 );
+@use "bulma/sass/grid/columns";
+@use "bulma/sass/layout/footer";
+@use "bulma/sass/layout/media";
+@use "bulma/sass/helpers/color";
+@use "bulma/sass/helpers/flexbox";
+@use "bulma/sass/helpers/float";
+@use "bulma/sass/helpers/spacing";
+@use "bulma/sass/helpers/typography";
+@use "bulma/sass/helpers/visibility";
+@use "bulma/sass/helpers/other";
 @import "../node_modules/bulma-checkradio/dist/css/bulma-checkradio.min.css";
 
 html {
@@ -25,6 +53,7 @@ html {
     src: url("/fonts/Roboto-Regular.ttf") format("truetype");
     font-weight: normal;
     font-style: normal;
+    font-display: swap;
 }
 
 body {

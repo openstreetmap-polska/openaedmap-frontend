@@ -139,7 +139,7 @@ const PhotoUpload: FC<DefibrillatorDetailsProps> = (props) => {
 											method: "POST",
 											body: fd,
 										})
-											.then((response) => {
+											.then(async (response) => {
 												if (response.ok) {
 													button.classList.remove("is-loading");
 													closeSidebar();
@@ -150,7 +150,7 @@ const PhotoUpload: FC<DefibrillatorDetailsProps> = (props) => {
 													});
 												} else {
 													const responseJson = JSON.stringify(
-														response.json(),
+														await response.json(),
 														null,
 														2,
 													);

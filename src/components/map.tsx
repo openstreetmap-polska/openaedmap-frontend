@@ -3,14 +3,29 @@ import MaplibreGeocoder, {
 } from "@maplibre/maplibre-gl-geocoder";
 import "@maplibre/maplibre-gl-geocoder/dist/maplibre-gl-geocoder.css";
 import type { Point } from "geojson";
-import type { MapGeoJSONFeature, MapMouseEvent } from "maplibre-gl";
+import type {
+	GeoJSONSource,
+	MapGeoJSONFeature,
+	MapMouseEvent,
+} from "maplibre-gl";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { type FC, useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAppContext } from "~/appContext";
-import { fetchCountriesData, fetchNodeDataFromBackend } from "~/backend";
+import {
+	type CountryLabelFeature,
+	fetchCountriesData,
+	fetchCountriesGeometries,
+	fetchNodeDataFromBackend,
+} from "~/backend";
 import nominatimGeocoder from "~/components/nominatimGeocoder";
+import {
+	buildCountryLabelsGeoJSON,
+	type CountryBordersGeoJSON,
+	type CountryLabelsGeoJSON,
+	splitCountryGeometries,
+} from "~/countries";
 import { useLanguage } from "~/i18n";
 import {
 	addNodeIdToHash,
@@ -31,8 +46,25 @@ import mapStyle, {
 	LAYER_CLUSTERED_CIRCLE_LOW_ZOOM,
 	LAYER_UNCLUSTERED,
 	LAYER_UNCLUSTERED_LOW_ZOOM,
+	SOURCE_COUNTRIES_BORDERS,
+	SOURCE_COUNTRIES_LABELS,
 } from "./map_style";
 import SidebarLeft from "./sidebar-left";
+
+if (__MAPLIBRE_WORKER_URL__) {
+	maplibregl.setWorkerUrl(__MAPLIBRE_WORKER_URL__);
+}
+
+function setGeoJsonSourceData(
+	map: maplibregl.Map,
+	sourceId: string,
+	data: CountryBordersGeoJSON | CountryLabelsGeoJSON,
+) {
+	const source = map.getSource(sourceId) as GeoJSONSource | undefined;
+	if (source !== undefined) {
+		source.setData(data);
+	}
+}
 
 function fillSidebarWithOsmDataAndShow(
 	nodeId: string,
@@ -78,6 +110,11 @@ function fillSidebarWithOsmDataAndShow(
 	});
 }
 
+interface CountryGeometriesState {
+	borders: CountryBordersGeoJSON;
+	labels: Array<CountryLabelFeature>;
+}
+
 const MapView: FC<MapViewProps> = ({ openChangesetId, setOpenChangesetId }) => {
 	const {
 		authState: { auth },
@@ -97,10 +134,15 @@ const MapView: FC<MapViewProps> = ({ openChangesetId, setOpenChangesetId }) => {
 	const mapContainer = useRef<HTMLDivElement | null>(null);
 	const mapRef = useRef<maplibregl.Map | null>(null);
 	const maplibreGeocoderRef = useRef<MaplibreGeocoder | null>(null);
+	const geocoderLanguageRef = useRef<string | null>(null);
+	const latestBordersRef = useRef<CountryBordersGeoJSON | null>(null);
+	const latestLabelsRef = useRef<CountryLabelsGeoJSON | null>(null);
 	const controlsLocation = "bottom-right";
 	const [marker, setMarker] = useState<maplibregl.Marker | null>(null);
 	const [sidebarLeftShown, setSidebarLeftShown] = useState(false);
 	const [footerButtonType, setFooterButtonType] = useState(ButtonsType.Basic);
+	const [countryGeometries, setCountryGeometries] =
+		useState<CountryGeometriesState | null>(null);
 
 	const deleteMarker = () => {
 		if (marker !== null) {
@@ -172,14 +214,32 @@ const MapView: FC<MapViewProps> = ({ openChangesetId, setOpenChangesetId }) => {
 	};
 
 	useEffect(() => {
+		let cancelled = false;
+		fetchCountriesGeometries()
+			.then((data) => {
+				if (!cancelled && data !== null) {
+					setCountryGeometries(splitCountryGeometries(data));
+				}
+			})
+			.catch(console.error);
+		return () => {
+			cancelled = true;
+		};
+	}, []);
+
+	useEffect(() => {
+		let cancelled = false;
 		const fetchData = async () => {
 			const data = await fetchCountriesData(language);
-			if (data !== null) {
+			if (!cancelled && data !== null) {
 				setCountriesData(data);
 				setCountriesDataLanguage(language);
 			}
 		};
 		fetchData().catch(console.error);
+		return () => {
+			cancelled = true;
+		};
 	}, [language, setCountriesDataLanguage, setCountriesData]);
 
 	const addMaplibreGeocoder = useCallback(
@@ -195,6 +255,7 @@ const MapView: FC<MapViewProps> = ({ openChangesetId, setOpenChangesetId }) => {
 			newMaplibreGeocoder.setLanguage(language);
 			map.addControl(newMaplibreGeocoder);
 			maplibreGeocoderRef.current = newMaplibreGeocoder;
+			geocoderLanguageRef.current = language;
 		},
 		[t, language],
 	);
@@ -205,13 +266,29 @@ const MapView: FC<MapViewProps> = ({ openChangesetId, setOpenChangesetId }) => {
 		const map = new maplibregl.Map({
 			container: mapContainer.current,
 			hash: locationParameter,
-			style: mapStyle(language.toUpperCase(), countriesData),
+			style: mapStyle(),
 			center: [longitude, latitude],
 			zoom: zoom,
 			minZoom: 3,
 			maxZoom: 19,
 			maplibreLogo: false,
 			attributionControl: false,
+		});
+		map.on("load", () => {
+			if (latestBordersRef.current !== null) {
+				setGeoJsonSourceData(
+					map,
+					SOURCE_COUNTRIES_BORDERS,
+					latestBordersRef.current,
+				);
+			}
+			if (latestLabelsRef.current !== null) {
+				setGeoJsonSourceData(
+					map,
+					SOURCE_COUNTRIES_LABELS,
+					latestLabelsRef.current,
+				);
+			}
 		});
 		map.addControl(
 			new maplibregl.AttributionControl({
@@ -315,18 +392,40 @@ const MapView: FC<MapViewProps> = ({ openChangesetId, setOpenChangesetId }) => {
 		zoom,
 		setSidebarAction,
 		setSidebarData,
-		language,
-		countriesData,
 		addMaplibreGeocoder,
 	]);
 
 	useEffect(() => {
 		if (mapRef.current === null) return;
-		const map = mapRef.current;
-		addMaplibreGeocoder(map);
-		if (countriesDataLanguage !== language) return; // wait for countries data to be loaded
-		map.setStyle(mapStyle(language.toUpperCase(), countriesData));
-	}, [countriesData, countriesDataLanguage, language, addMaplibreGeocoder]);
+		if (geocoderLanguageRef.current === language) return;
+		addMaplibreGeocoder(mapRef.current);
+	}, [language, addMaplibreGeocoder]);
+
+	useEffect(() => {
+		if (countryGeometries === null) return;
+		latestBordersRef.current = countryGeometries.borders;
+		if (mapRef.current !== null) {
+			setGeoJsonSourceData(
+				mapRef.current,
+				SOURCE_COUNTRIES_BORDERS,
+				countryGeometries.borders,
+			);
+		}
+	}, [countryGeometries]);
+
+	useEffect(() => {
+		if (countryGeometries === null) return;
+		if (countriesDataLanguage !== language) return;
+		const labels = buildCountryLabelsGeoJSON(
+			countryGeometries.labels,
+			countriesData,
+			language,
+		);
+		latestLabelsRef.current = labels;
+		if (mapRef.current !== null) {
+			setGeoJsonSourceData(mapRef.current, SOURCE_COUNTRIES_LABELS, labels);
+		}
+	}, [countryGeometries, countriesData, countriesDataLanguage, language]);
 
 	return (
 		<>

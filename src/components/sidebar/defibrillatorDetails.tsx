@@ -11,8 +11,6 @@ import { Icon } from "@mdi/react";
 import React, { type FC, Suspense, useState } from "react";
 import { Button, Card, Columns, Image } from "react-bulma-components";
 import { useTranslation } from "react-i18next";
-import ImageGallery, { type GalleryItem } from "react-image-gallery";
-import "react-image-gallery/styles/image-gallery.css";
 import { useAppContext } from "~/appContext";
 import { backendBaseUrl } from "~/backend";
 import { useLanguage } from "~/i18n";
@@ -29,9 +27,38 @@ import {
 	ViewButton,
 } from "./buttons";
 import DetailTextRow from "./detailTextRow";
+import SpanNoData from "./spanNoData";
 import { CheckDateField } from "./verificationDate";
 
 const OpeningHoursField = React.lazy(() => import("./openingHours"));
+const PhotoImageGallery = React.lazy(() => import("./photoImageGallery"));
+
+const SimpleOpeningHoursField: FC<{ openingHours?: string }> = ({
+	openingHours,
+}) => {
+	const { t } = useTranslation();
+	return (
+		<div>
+			<p className="has-text-weight-light has-text-grey mb-1">
+				{`${t("sidebar.opening_hours")}: `}
+			</p>
+			{openingHours === "24/7" ? (
+				<span>
+					<span className="has-text-weight-medium">
+						{t("opening_hours.24_7")}
+					</span>
+					<sup className="pl-1 is-lowercase">
+						<span className="has-text-success">
+							{`• ${t("opening_hours.open")}`}
+						</span>
+					</sup>
+				</span>
+			) : (
+				<SpanNoData />
+			)}
+		</div>
+	);
+};
 
 const PhotoGallery: FC<DefibrillatorDetailsProps> = ({
 	data,
@@ -46,7 +73,7 @@ const PhotoGallery: FC<DefibrillatorDetailsProps> = ({
 	const [imageError, setImageError] = useState("");
 
 	if (data === null) return null;
-	let images: GalleryItem[] = [];
+	let images: Array<{ original: string; thumbnail: string }> = [];
 	// Currently only one photo allowed
 	if (data.photoRelativeUrl !== undefined && data.photoRelativeUrl !== null) {
 		const imageUrl = backendBaseUrl + data.photoRelativeUrl;
@@ -60,8 +87,6 @@ const PhotoGallery: FC<DefibrillatorDetailsProps> = ({
 		}
 	}
 	if (images.length > 0) {
-		// ref would be used if there were more photos to see which one is selected
-		// const refImg = useRef<ImageGallery>(null);
 		const renderCustomControls = () => (
 			<Button
 				outlined
@@ -76,20 +101,18 @@ const PhotoGallery: FC<DefibrillatorDetailsProps> = ({
 
 		return (
 			<div>
-				<ImageGallery
-					// ref={refImg}
-					items={images}
-					lazyLoad
-					showPlayButton={false}
-					showThumbnails={images.length > 1}
-					renderCustomControls={
-						data.photoId === null ? undefined : renderCustomControls
-					}
-					onImageError={(event: React.SyntheticEvent<HTMLImageElement>) => {
-						const target = event.target as HTMLImageElement;
-						setImageError(target.src);
-					}}
-				/>
+				<Suspense fallback={null}>
+					<PhotoImageGallery
+						images={images}
+						renderCustomControls={
+							data.photoId === null ? undefined : renderCustomControls
+						}
+						onImageError={(event: React.SyntheticEvent<HTMLImageElement>) => {
+							const target = event.target as HTMLImageElement;
+							setImageError(target.src);
+						}}
+					/>
+				</Suspense>
 				<hr style={{ marginTop: "0.5rem", marginBottom: "1rem" }} />
 			</div>
 		);
@@ -143,6 +166,7 @@ const DefibrillatorDetails: FC<DefibrillatorDetailsProps> = (props) => {
 	const indoorText = data.tags.indoor
 		? t(`indoor.${data.tags.indoor}`) + levelText
 		: "";
+	const openingHours = data.tags.opening_hours;
 
 	return (
 		<div className="sidebar sidebar-div">
@@ -206,12 +230,16 @@ const DefibrillatorDetails: FC<DefibrillatorDetailsProps> = (props) => {
 							/>
 						</Columns.Column>
 						<Columns.Column className="py-1">
-							<Suspense fallback={<div>Loading...</div>}>
-								<OpeningHoursField
-									openingHours={data.tags.opening_hours}
-									timezoneOffsetUTCMinutes={data.timezoneOffsetUTCMinutes}
-								/>
-							</Suspense>
+							{openingHours && openingHours !== "24/7" ? (
+								<Suspense fallback={<div>Loading...</div>}>
+									<OpeningHoursField
+										openingHours={openingHours}
+										timezoneOffsetUTCMinutes={data.timezoneOffsetUTCMinutes}
+									/>
+								</Suspense>
+							) : (
+								<SimpleOpeningHoursField openingHours={openingHours} />
+							)}
 						</Columns.Column>
 					</Columns>
 					<Columns vCentered className="is-mobile">

@@ -48,4 +48,5 @@ jobs:
           EOF
       - name: Copy result to server
         run: |
-          rsync -rp --delete -e 'ssh -p ${{ secrets.SSH_HOST_NEW_PORT }}' build/* ${{ secrets.SSH_USER_NEW }}@${{ secrets.SSH_HOST_NEW_IP }}:~/dev-static/
+          rsync -rp -e 'ssh -p ${{ secrets.SSH_HOST_NEW_PORT }}' build/assets/ ${{ secrets.SSH_USER_NEW }}@${{ secrets.SSH_HOST_NEW_IP }}:~/dev-static/assets/
+          rsync -rp --delete-after -e 'ssh -p ${{ secrets.SSH_HOST_NEW_PORT }}' build/ ${{ secrets.SSH_USER_NEW }}@${{ secrets.SSH_HOST_NEW_IP }}:~/dev-static/

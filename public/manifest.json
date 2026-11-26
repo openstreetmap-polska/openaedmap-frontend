@@ -3,9 +3,9 @@
 	"name": "Open AED Map",
 	"icons": [
 		{
-			"src": "favicon.png",
+			"src": "img/favicon.png",
 			"sizes": "32x32",
-			"type": "image/x-icon"
+			"type": "image/png"
 		},
 		{
 			"src": "img/logo-aed-120.png",

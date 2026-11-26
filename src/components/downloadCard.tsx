@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAppContext } from "~/appContext";
 import { backendBaseUrl } from "~/backend";
+import { resolveCountryName } from "~/countries";
 import { useLanguage } from "~/i18n";
 import type { Country } from "~/model/country";
 
@@ -15,17 +16,7 @@ export default function DownloadCard() {
 	const { countriesData } = useAppContext();
 	function countryName(country: Country) {
 		if (country.code === worldCountryCode) return t("sidebar.world");
-		const backendLanguageUppercase = language.toUpperCase();
-		if (country.names[backendLanguageUppercase] !== undefined) {
-			return country.names[backendLanguageUppercase];
-		}
-		if (backendLanguageUppercase.includes("-")) {
-			const basicLanguage = backendLanguageUppercase.split("-")[0];
-			if (country.names[basicLanguage] !== undefined) {
-				return country.names[basicLanguage];
-			}
-		}
-		return country.names.default;
+		return resolveCountryName(country.names, language);
 	}
 	// copy countriesData, sort modifies array
 	const sortedCountriesByName = [...countriesData].sort(

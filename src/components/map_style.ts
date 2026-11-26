@@ -1,34 +1,29 @@
+import type { FeatureCollection } from "geojson";
 import type { StyleSpecification } from "maplibre-gl";
 import { backendBaseUrl } from "~/backend";
-import type { Country } from "~/model/country";
 
-const getUrl = window.location;
-const baseUrl = `${getUrl.protocol}//${getUrl.host}${getUrl.pathname}`;
-const spriteUrl = new URL("/img/sprite", baseUrl).href;
 // can't use URL class since this is a template not literal url
 const tilesUrl = `${backendBaseUrl}/api/v1/tile/{z}/{x}/{y}.mvt`;
 const TILE_COUNTRIES_MAX_ZOOM = 6;
+
+export const SOURCE_COUNTRIES_BORDERS = "countries-borders";
+export const SOURCE_COUNTRIES_LABELS = "countries-labels";
+
+export const EMPTY_FEATURE_COLLECTION: FeatureCollection = {
+	type: "FeatureCollection",
+	features: [],
+};
 
 export const LAYER_CLUSTERED_CIRCLE = "clustered-circle";
 export const LAYER_CLUSTERED_CIRCLE_LOW_ZOOM = "clustered-circle-low-zoom";
 export const LAYER_UNCLUSTERED_LOW_ZOOM = "unclustered-low-zoom";
 export const LAYER_UNCLUSTERED = "unclustered";
 
-const mapStyle = (
-	lang: string,
-	countriesData: Array<Country>,
-): StyleSpecification => {
-	const countryCodeToName: Record<string, string> = countriesData.reduce(
-		(map: Record<string, string>, country) => {
-			if (country.names[lang.toUpperCase()] !== undefined) {
-				map[country.code] = country.names[lang];
-			} else if (country.names.default !== undefined) {
-				map[country.code] = country.names.default;
-			}
-			return map;
-		},
-		{},
-	);
+const mapStyle = (): StyleSpecification => {
+	const getUrl = window.location;
+	const baseUrl = `${getUrl.protocol}//${getUrl.host}${getUrl.pathname}`;
+	const spriteUrl = new URL("/img/sprite", baseUrl).href;
+
 	return {
 		version: 8,
 		name: "Map style",
@@ -43,11 +38,15 @@ const mapStyle = (
 					'© <a target="_blank" rel="noopener" href="https://openstreetmap.org/copyright">' +
 					"OpenStreetMap contributors</a>",
 			},
-			countries: {
-				type: "vector",
-				tiles: [tilesUrl],
-				minzoom: 3,
-				maxzoom: TILE_COUNTRIES_MAX_ZOOM,
+			[SOURCE_COUNTRIES_BORDERS]: {
+				type: "geojson",
+				data: EMPTY_FEATURE_COLLECTION,
+				maxzoom: TILE_COUNTRIES_MAX_ZOOM - 1,
+			},
+			[SOURCE_COUNTRIES_LABELS]: {
+				type: "geojson",
+				data: EMPTY_FEATURE_COLLECTION,
+				maxzoom: TILE_COUNTRIES_MAX_ZOOM - 1,
 			},
 			"aed-locations": {
 				type: "vector",
@@ -70,8 +69,7 @@ const mapStyle = (
 			{
 				id: "borders-fill",
 				type: "fill",
-				source: "countries",
-				"source-layer": "countries",
+				source: SOURCE_COUNTRIES_BORDERS,
 				paint: {
 					"fill-color": "#7a7a7a",
 					"fill-opacity": 0.5,
@@ -81,8 +79,7 @@ const mapStyle = (
 			{
 				id: "borders",
 				type: "line",
-				source: "countries",
-				"source-layer": "countries",
+				source: SOURCE_COUNTRIES_BORDERS,
 				paint: {
 					"line-color": "#ff3333",
 					"line-width": 2,
@@ -192,22 +189,13 @@ const mapStyle = (
 			{
 				id: "countries-label",
 				type: "symbol",
-				source: "countries",
-				"source-layer": "defibrillators",
+				source: SOURCE_COUNTRIES_LABELS,
 				maxzoom: TILE_COUNTRIES_MAX_ZOOM,
 				layout: {
 					"text-allow-overlap": false,
 					"text-field": [
 						"concat",
-						[
-							"coalesce",
-							[
-								"get",
-								["get", "country_code", ["properties"]],
-								["literal", countryCodeToName],
-							],
-							["get", "country_name", ["properties"]],
-						],
+						["get", "country_name"],
 						"\n",
 						["get", "point_count_abbreviated"],
 					],
@@ -221,7 +209,6 @@ const mapStyle = (
 					"text-halo-width": 3,
 					"text-halo-color": "#f5f5f5",
 					"text-halo-blur": 1,
-					// "text-color": "#f5f5f5"
 				},
 			},
 		],

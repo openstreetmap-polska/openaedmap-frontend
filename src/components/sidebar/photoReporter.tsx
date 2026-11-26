@@ -77,7 +77,7 @@ const PhotoReport: FC<DefibrillatorDetailsProps> = (props) => {
 							button.classList.add("is-loading");
 
 							sendReport(data.photoId)
-								.then((response) => {
+								.then(async (response) => {
 									if (response.ok) {
 										button.classList.remove("is-loading");
 										closeSidebar();
@@ -88,7 +88,7 @@ const PhotoReport: FC<DefibrillatorDetailsProps> = (props) => {
 										});
 									} else {
 										const responseJson = JSON.stringify(
-											response.json(),
+											await response.json(),
 											null,
 											2,
 										);
