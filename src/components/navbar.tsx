@@ -68,7 +68,8 @@ const SiteNavbar: FC<SiteNavbarProps> = ({ toggleSidebarShown }) => {
 					type="button"
 					tabIndex={0}
 					aria-label="menu"
-					aria-expanded="false"
+					aria-expanded={isActive}
+					aria-controls={navbarMenuId}
 					onClick={() => {
 						setIsActive(!isActive);
 					}}
@@ -89,6 +90,7 @@ const SiteNavbar: FC<SiteNavbarProps> = ({ toggleSidebarShown }) => {
 					<LogInButton inNavBar />
 					<Navbar.Item renderAs="div" p={1}>
 						<Button
+							renderAs="button"
 							color="white"
 							outlined
 							onClick={() =>
@@ -103,7 +105,13 @@ const SiteNavbar: FC<SiteNavbarProps> = ({ toggleSidebarShown }) => {
 						</Button>
 					</Navbar.Item>
 					<Navbar.Item renderAs="div" p={1}>
-						<Button onClick={() => toggleSidebarShown()} color="white" outlined>
+						<Button
+							renderAs="button"
+							aria-label={t("sidebar.map_legend_title")}
+							onClick={toggleSidebarShown}
+							color="white"
+							outlined
+						>
 							<Icon path={mdiMapLegend} size="1.6rem" />
 						</Button>
 					</Navbar.Item>

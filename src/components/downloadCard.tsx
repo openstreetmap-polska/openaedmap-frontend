@@ -49,6 +49,7 @@ export default function DownloadCard() {
 				</p>
 				<div className="select is-primary is-small mb-1">
 					<select
+						aria-label={t("sidebar.download_country")}
 						className="select mb-2"
 						onChange={(e) => {
 							const selected = sortedCountriesByName.find(

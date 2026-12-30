@@ -10,6 +10,7 @@
         "permissive": "Publicly available until further notice"
     },
     "navbar": {
+        "language": "Language",
         "created_with_<3_by": "created with ❤ by",
         "visit_github": "Visit our GitHub repository",
         "visit_osmp_website": "Visit OpenStreetMap Poland's website",
@@ -20,6 +21,7 @@
         "help_translating": "Help translating"
     },
     "sidebar": {
+        "download_country": "Country for download",
         "close": "Close sidebar",
         "csv": "CSV",
         "download_title": "Download AED data added to OSM",
