@@ -43,6 +43,7 @@ export function EditButton({ osmId }: { osmId: OsmId }) {
 	};
 	return (
 		<Button
+			renderAs="button"
 			className="is-small is-success has-text-white mx-1"
 			onClick={startEdit}
 		>
@@ -72,6 +73,7 @@ export function CopyUrlButton() {
 	const { t } = useTranslation();
 	return (
 		<Button
+			renderAs="button"
 			className="button is-small is-success mx-1 has-text-white"
 			onClick={() => {
 				navigator.clipboard.writeText(window.location.toString());
@@ -110,6 +112,8 @@ export function AddAedButton({
 	const { t } = useTranslation();
 	return (
 		<Button
+			renderAs="button"
+			type="button"
 			color="success"
 			fullwidth
 			form={formId}
@@ -130,6 +134,8 @@ export function SaveAedButton({
 	const { t } = useTranslation();
 	return (
 		<Button
+			renderAs="button"
+			type="button"
 			color="success"
 			fullwidth
 			form="save_aed"

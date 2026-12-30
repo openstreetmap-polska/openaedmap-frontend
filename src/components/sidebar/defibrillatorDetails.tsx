@@ -89,6 +89,7 @@ const PhotoGallery: FC<DefibrillatorDetailsProps> = ({
 	if (images.length > 0) {
 		const renderCustomControls = () => (
 			<Button
+				renderAs="button"
 				outlined
 				inverted
 				p={2}
@@ -120,6 +121,7 @@ const PhotoGallery: FC<DefibrillatorDetailsProps> = ({
 	return (
 		<div>
 			<Button
+				renderAs="button"
 				mb={1}
 				mt={0}
 				className="is-small is-success mx-1"

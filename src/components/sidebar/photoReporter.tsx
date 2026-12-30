@@ -63,6 +63,7 @@ const PhotoReport: FC<DefibrillatorDetailsProps> = (props) => {
 				<Card.Content>
 					<p>{t("photo.report_long_text")}</p>
 					<Button
+						renderAs="button"
 						m={2}
 						onClick={() => setSidebarAction(SidebarAction.showDetails)}
 					>
@@ -70,6 +71,7 @@ const PhotoReport: FC<DefibrillatorDetailsProps> = (props) => {
 						<span>{t("footer.cancel")}</span>
 					</Button>
 					<Button
+						renderAs="button"
 						m={2}
 						onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
 							event.preventDefault();

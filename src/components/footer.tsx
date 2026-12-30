@@ -24,6 +24,7 @@ const FooterDiv: FC<FooterDivProps> = ({
 		<div>
 			<span className="is-hidden-mobile">
 				<Button
+					renderAs="button"
 					color="success"
 					mt={1}
 					ml={2}
@@ -36,6 +37,7 @@ const FooterDiv: FC<FooterDivProps> = ({
 			</span>
 			<span className="is-hidden-tablet">
 				<Button
+					renderAs="button"
 					color="success"
 					mt={1}
 					ml={2}
@@ -47,6 +49,7 @@ const FooterDiv: FC<FooterDivProps> = ({
 				</Button>
 			</span>
 			<Button
+				renderAs="button"
 				color="info"
 				mt={1}
 				ml={2}
@@ -67,6 +70,7 @@ const FooterDiv: FC<FooterDivProps> = ({
 	const mobileAddAedButtons = (
 		<>
 			<Button
+				renderAs="button"
 				color="error"
 				mt={1}
 				ml={2}
@@ -77,6 +81,7 @@ const FooterDiv: FC<FooterDivProps> = ({
 				{t("footer.cancel")}
 			</Button>
 			<Button
+				renderAs="button"
 				color="success"
 				mt={1}
 				ml={2}

@@ -70,6 +70,7 @@ const PhotoUpload: FC<DefibrillatorDetailsProps> = (props) => {
 				</Card.Header>
 				<Card.Content>
 					<Button
+						renderAs="button"
 						mb={2}
 						onClick={() => setSidebarAction(SidebarAction.showDetails)}
 					>
@@ -88,6 +89,7 @@ const PhotoUpload: FC<DefibrillatorDetailsProps> = (props) => {
 							<br />
 							<div>
 								<Button
+									renderAs="button"
 									m={2}
 									color="danger"
 									onClick={() => setSelectedImage(null)}
@@ -100,6 +102,7 @@ const PhotoUpload: FC<DefibrillatorDetailsProps> = (props) => {
 									<span>{t("photo.remove")}</span>
 								</Button>
 								<Button
+									renderAs="button"
 									m={2}
 									color="success"
 									onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
