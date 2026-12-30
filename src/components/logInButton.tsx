@@ -40,6 +40,7 @@ const LogInButton: FC<LogInButtonProps> = ({ inNavBar }) => {
 	return (
 		<Navbar.Item renderAs="div" p={1}>
 			<Button
+				renderAs="button"
 				color={inNavBar ? "white" : undefined}
 				outlined
 				onClick={handleLogIn}

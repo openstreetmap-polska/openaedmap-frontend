@@ -1,5 +1,6 @@
 {
     "sidebar": {
+        "download_country": "País para transferência",
         "verification_date": "Data do levantamento",
         "find_location": "Encontrar a localização",
         "edit_defibrillator": "Editar desfibrilador",
@@ -67,6 +68,7 @@
         "permit": "Acessível com autorização do proprietário"
     },
     "navbar": {
+        "language": "Idioma",
         "created_with_<3_by": "criado com ❤ por",
         "visit_github": "Visite o nosso repositório GitHub",
         "visit_osmp_website": "Visite o site do OpenStreetMap Polónia",

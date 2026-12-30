@@ -14,6 +14,7 @@ export default function LanguageSwitcher() {
 		<Navbar.Item px={1}>
 			<div className="select">
 				<select
+					aria-label={t("navbar.language")}
 					value={language}
 					onChange={(e) => {
 						i18n.changeLanguage(e.target.value);
