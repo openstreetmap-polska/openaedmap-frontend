@@ -7,7 +7,8 @@
         "logout": "Logga ut",
         "about": "Om",
         "hosted_by": "drivs av",
-        "visit_github": "Besök vårt GitHub-arkiv"
+        "visit_github": "Besök vårt GitHub-arkiv",
+        "language": "Språk"
     },
     "sidebar": {
         "csv": "CSV",
@@ -36,7 +37,8 @@
         "find_location": "Sök plats",
         "edit_defibrillator": "Redigera defibrillator",
         "verification_date": "Undersökt",
-        "world": "Värld"
+        "world": "Värld",
+        "download_country": "Land för nedladdning"
     },
     "access": {
         "permit": "Tillgänglig med ägartillstånd",
