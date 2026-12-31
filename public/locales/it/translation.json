@@ -30,7 +30,8 @@
         "visit_osmp_website": "Visita il sito web di OpenStreetMap Polonia",
         "logout": "Esci",
         "hosted_by": "ospitato da",
-        "help_translating": "Aiuta a tradurre"
+        "help_translating": "Aiuta a tradurre",
+        "language": "Lingua"
     },
     "access": {
         "no": "Non disponibile",
@@ -69,7 +70,8 @@
         "edit": "Modifica",
         "edit_defibrillator": "Modifica defibrillatore",
         "world": "Mondo",
-        "find_location": "Trova la posizione"
+        "find_location": "Trova la posizione",
+        "download_country": "Stato da scaricare"
     },
     "osmp": "OpenStreetMap Polonia",
     "modal": {
