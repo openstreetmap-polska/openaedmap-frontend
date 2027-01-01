@@ -17,7 +17,8 @@
         "hosted_by": "φιλοξενείται από",
         "help_translating": "Βοηθήστε στη μετάφραση",
         "logout": "Αποσύνδεση",
-        "login": "Σύνδεση με χρήση λογαριασμού OSM"
+        "login": "Σύνδεση με χρήση λογαριασμού OSM",
+        "language": "Γλώσσα"
     },
     "sidebar": {
         "close": "Κλείσιμο πλαϊνής μπάρας",
@@ -46,7 +47,8 @@
         "verification_date": "Ημερομηνία έρευνας",
         "edit_defibrillator": "Επεξεργασία απινιδωτή",
         "world": "Παγκόσμια",
-        "find_location": "Εύρεση τοποθεσίας"
+        "find_location": "Εύρεση τοποθεσίας",
+        "download_country": "Χώρα για λήψη"
     },
     "form": {
         "optional_field": "Προαιρετικό πεδίο",
