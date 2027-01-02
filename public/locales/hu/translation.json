@@ -17,7 +17,8 @@
         "logout": "Kijelentkezés",
         "about": "Névjegy",
         "hosted_by": "tárhely:",
-        "help_translating": "Segíts a fordításban"
+        "help_translating": "Segíts a fordításban",
+        "language": "Nyelv"
     },
     "sidebar": {
         "close": "Oldalsáv bezárása",
@@ -46,7 +47,8 @@
         "verification_date": "Felmérés dátuma",
         "edit_defibrillator": "Defibrillátor szerkesztése",
         "world": "Világ",
-        "find_location": "Hely keresése"
+        "find_location": "Hely keresése",
+        "download_country": "Letöltendő ország"
     },
     "form": {
         "optional_field": "Nem kötelező mező",
